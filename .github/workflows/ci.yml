@@ -1,7 +1,4 @@
 name: ci
-concurrency:
-  group: "${{github.workflow}}-${{github.ref}}"
-  cancel-in-progress: true
 on:
   workflow_dispatch:
   schedule:
@@ -69,3 +66,18 @@ jobs:
           bundle add loofah --path ".."
           bundle install --local || bundle install
           ${{matrix.command}}
+
+  # Seal: build the gem the way upstream releases it (gem build loofah.gemspec).
+  gem:
+    needs: ["test"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - run: gem build loofah.gemspec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loofah-gem
+          path: loofah-*.gem
